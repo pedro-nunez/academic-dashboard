@@ -1,0 +1,7 @@
+# Local Obsidian settings and deleted notes
+.obsidian/
+.trash/
+
+# File manager metadata
+.DS_Store
+Thumbs.db

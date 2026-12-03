@@ -1,0 +1,465 @@
+/* Tasks puts a source reference in each group heading so the plugin can move
+   the correct row even when two tasks have the same title. Hide those headings. */
+.callout[data-callout="academic-board"] .block-language-tasks .tasks-group-heading,
+.callout[data-callout="academic-board"] .block-language-tasks .tasks-group-heading-line:has(.tasks-group-heading) {
+    display: none;
+}
+
+.callout[data-callout="academic-board"] ul.plugin-tasks-query-result {
+    margin-block: 0;
+}
+
+/* The section title already shows the timing. Tasks exposes each rendered tag
+   as an anchor. The exact matches keep other tags, including #when/soon/next,
+   visible. The href variants also work before Tasks adds data-tag-name. */
+[data-callout="academic-board"] .block-language-tasks .task-description a.tag:is(
+    [data-tag-name="#when/now" i],   [href="#when/now" i],
+    [data-tag-name="#when/soon" i],  [href="#when/soon" i],
+    [data-tag-name="#when/later" i], [href="#when/later" i]
+) {
+    display: none;
+}
+
+/* Leave the native checkbox alone. The button next to it opens the move menu
+   on a tap or keyboard activation and acts as the grip when dragged. */
+.callout[data-callout="academic-board"] button.academic-task-grip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    vertical-align: middle;
+    height: auto;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    box-shadow: none;
+    margin-inline: 0 0.2em;
+    color: var(--text-muted);
+    opacity: 0.6;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.callout[data-callout="academic-board"] button.academic-task-grip:is(:hover, :focus-visible, :active) {
+    opacity: 1;
+    color: var(--text-normal);
+}
+
+.callout[data-callout="academic-board"] button.academic-task-grip:active {
+    cursor: grabbing;
+}
+
+.academic-task-grip:focus-visible {
+    outline: 2px solid var(--academic-ink, var(--text-accent));
+    outline-offset: 1px;
+}
+
+/* Reserve touch dragging for the grip so swiping the task text still scrolls. */
+.callout[data-callout="academic-board"] button.academic-touch-grip {
+    min-width: 44px;
+    min-height: 44px;
+    touch-action: none;
+    -webkit-touch-callout: none;
+}
+
+.academic-task-grip svg {
+    width: 0.9em;
+    height: 1.1em;
+    pointer-events: none;
+}
+
+.callout.academic-task-drop-target {
+    outline: 2px solid var(--academic-ink, var(--text-accent));
+    outline-offset: -2px;
+}
+
+/* The floating preview is attached to the document body. Ignoring pointer
+   events lets the destination underneath it receive the drop. */
+.academic-task-drag-preview {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 10000;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-select: none;
+    box-sizing: border-box;
+    width: max-content;
+    max-width: min(20rem, calc(100vw - 16px));
+    margin: 0;
+    padding: 7px 12px;
+    border: 1px solid var(--background-modifier-border, #a5a9ae);
+    border-inline-start: 3px solid var(--academic-ink, var(--text-accent));
+    border-radius: var(--radius-m, 8px);
+    background: var(--academic-wash, var(--background-primary, Canvas));
+    box-shadow: 0 4px 14px rgb(0 0 0 / 22%);
+    color: var(--text-normal, CanvasText);
+    font: inherit;
+    line-height: 1.35;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+}
+
+/* Use the note's own Dashboard heading. Keep the four sections in document order. */
+.academic-dashboard .inline-title,
+.academic-dashboard .metadata-container {
+    display: none;
+}
+
+.academic-dashboard .callout[data-callout="academic-board"] {
+    display: block;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    box-shadow: none;
+}
+
+.academic-dashboard [data-callout="academic-board"] > .callout-title {
+    display: none;
+}
+
+.academic-dashboard [data-callout="academic-board"] > .callout-content {
+    display: block;
+    padding: 0;
+}
+
+/* Each pair controls the section heading, tinted background and floating drag preview. */
+.academic-dashboard [data-callout="academic-now"] {
+    --academic-ink: #8d6706;
+    --academic-wash: #faf6e5;
+}
+
+.academic-dashboard [data-callout="academic-soon"],
+.academic-dashboard [data-callout="academic-reading"] {
+    --academic-ink: #1768ac;
+    --academic-wash: #e8f0fb;
+}
+
+.academic-dashboard [data-callout="academic-later"] {
+    --academic-ink: #6b4e91;
+    --academic-wash: #f2edf8;
+}
+
+.academic-dashboard [data-callout="academic-uncategorized"] {
+    --academic-ink: #58606a;
+    --academic-wash: #f0f1f3;
+}
+
+/* Lighter heading colors keep the same categories legible on a dark background. */
+.theme-dark .academic-dashboard [data-callout="academic-now"] {
+    --academic-ink: #e9c85d;
+    --academic-wash: #342f22;
+}
+
+.theme-dark .academic-dashboard [data-callout="academic-soon"],
+.theme-dark .academic-dashboard [data-callout="academic-reading"] {
+    --academic-ink: #89bafa;
+    --academic-wash: #202e40;
+}
+
+.theme-dark .academic-dashboard [data-callout="academic-later"] {
+    --academic-ink: #c9afe9;
+    --academic-wash: #30283b;
+}
+
+.theme-dark .academic-dashboard [data-callout="academic-uncategorized"] {
+    --academic-ink: #bbc2cb;
+    --academic-wash: #292d32;
+}
+
+/* Style the section and its title. Obsidian handles the folding and the task text. */
+.academic-dashboard [data-callout="academic-board"] [data-callout^="academic-"],
+.academic-dashboard [data-callout="academic-reading"] {
+    background-color: var(--academic-wash);
+    border: 0;
+    border-radius: var(--radius-s, 4px);
+    box-shadow: none;
+    margin-block: 0 1rem;
+}
+
+.academic-dashboard [data-callout="academic-board"] [data-callout^="academic-"] > .callout-title,
+.academic-dashboard [data-callout="academic-board"] .callout-title :is(.callout-icon, .callout-title-inner, .callout-fold, svg) {
+    color: var(--academic-ink);
+    --icon-color: var(--academic-ink);
+}
+
+/* Hide the category pencil. The fold arrow is a separate control. */
+[data-callout="academic-board"] :is([data-callout="academic-now"], [data-callout="academic-soon"],
+    [data-callout="academic-later"], [data-callout="academic-uncategorized"]) > .callout-title > .callout-icon {
+    display: none;
+}
+
+/* The note already has a Reading list heading. Its content uses the Soon
+   palette for the background, checkboxes and links. */
+.academic-dashboard [data-callout="academic-reading"] > .callout-title {
+    display: none;
+}
+
+.academic-dashboard [data-callout="academic-reading"] {
+    --checkbox-color: var(--academic-ink);
+    --link-color: var(--academic-ink);
+}
+
+/* All add buttons use the same theme color, including standalone buttons
+   and buttons inside a colored section. The border follows the plus sign. */
+button.academic-add-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 0 0.4rem auto;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    background: transparent;
+    box-shadow: none;
+    color: var(--text-muted);
+    font-size: 1.25rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.academic-dashboard button.academic-heading-button {
+    display: inline-flex;
+    margin: 0;
+    margin-inline-start: 0.55rem;
+    vertical-align: middle;
+}
+
+button.academic-add-button:is(:hover, :focus-visible) {
+    background: var(--background-modifier-hover);
+}
+
+button.academic-add-button:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
+
+.is-mobile button.academic-add-button {
+    width: 44px;
+    height: 44px;
+}
+
+/* A native academic-panel callout may contain any Markdown. Its first H2
+   serves as the visible title. An optional add block shares the header row. */
+.callout[data-callout="academic-panel"] {
+    box-sizing: border-box;
+    margin-block: 1.25rem;
+    padding: clamp(0.8rem, 2.5vw, 1.25rem);
+    border: 1px solid var(--background-modifier-border, #bec4cb);
+    border-radius: 8px;
+    background: var(--background-primary, Canvas);
+    box-shadow: none;
+    mix-blend-mode: normal;
+}
+
+.callout[data-callout="academic-panel"] > .callout-title,
+.callout[data-callout="academic-panel"] button.academic-heading-button {
+    display: none;
+}
+
+.callout[data-callout="academic-panel"] > .callout-content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 0;
+    background: transparent;
+}
+
+.callout[data-callout="academic-panel"] > .callout-content > * {
+    grid-column: 1 / -1;
+    min-width: 0;
+    margin-block: 0;
+}
+
+/* Obsidian can wrap a rendered Markdown block in Reading view or Live Preview. */
+.callout[data-callout="academic-panel"] > .callout-content > :is(h2, .el-h2):first-child {
+    grid-column: 1;
+    grid-row: 1;
+    overflow-wrap: anywhere;
+}
+
+.callout[data-callout="academic-panel"] > .callout-content > .el-h2:first-child > h2 {
+    margin: 0;
+}
+
+.callout[data-callout="academic-panel"] > .callout-content > :is(
+    .academic-panel-action, .block-language-academic-panel-add,
+    :has(> .academic-panel-action), :has(> .block-language-academic-panel-add),
+    .el-pre:has(.academic-panel-action), .embed-block:has(.academic-panel-action)
+) {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+    margin: 0;
+}
+
+.callout[data-callout="academic-panel"] .academic-panel-action button {
+    margin: 0;
+}
+
+/* The outer padding supplies the space below the last category. */
+.callout[data-callout="academic-panel"] [data-callout="academic-board"] > .callout-content > .callout:last-child {
+    margin-block-end: 0;
+}
+
+/* A project grid fills the panel. Reset Obsidian's normal list indentation
+   here so the first project lines up with the Research Projects heading. */
+.callout[data-callout="academic-projects"] {
+    container: academic-projects / inline-size;
+    --list-indent: 0px;
+    --list-spacing: 0;
+    --academic-tag-dot: #898990;
+    --academic-chip-height: 2rem;
+    --academic-dot-width: 1.65rem;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+}
+
+[data-callout="academic-projects"] > .callout-title,
+[data-callout="academic-projects"] li > .list-bullet {
+    display: none;
+}
+
+.callout[data-callout="academic-projects"] > .callout-content {
+    padding: 0;
+}
+
+.callout[data-callout="academic-projects"] .callout-content ul {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.5rem;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+}
+
+.callout[data-callout="academic-projects"] .callout-content li,
+.callout[data-callout="academic-projects"] .callout-content li > p {
+    display: block;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    text-indent: 0;
+}
+
+/* Tint the active theme's background with the selected Finder-style color.
+   The project name uses the theme's text color in light and dark mode. */
+.academic-project-chip[data-project-color="red"]    { --academic-tag-dot: #ef625a; }
+.academic-project-chip[data-project-color="orange"] { --academic-tag-dot: #f39b42; }
+.academic-project-chip[data-project-color="yellow"] { --academic-tag-dot: #e5bf3b; }
+.academic-project-chip[data-project-color="green"]  { --academic-tag-dot: #64b666; }
+.academic-project-chip[data-project-color="blue"]   { --academic-tag-dot: #4e9be5; }
+.academic-project-chip[data-project-color="purple"] { --academic-tag-dot: #ab7cdc; }
+
+/* Give the label every pixel left after the color control. A single-line
+   label also keeps all four pills the same height at normal reading widths. */
+.academic-project-chip {
+    display: grid;
+    grid-template-columns: var(--academic-dot-width) minmax(0, 1fr);
+    align-items: center;
+    width: 100%;
+    box-sizing: border-box;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--academic-tag-dot) 45%, var(--background-primary, Canvas));
+    background: color-mix(in srgb, var(--academic-tag-dot) 18%, var(--background-primary, Canvas));
+    color: var(--text-normal, CanvasText);
+    font-size: 0.9375em;
+}
+
+.academic-project-chip a.internal-link {
+    display: block;
+    box-sizing: border-box;
+    min-width: 0;
+    padding: 0 0.45rem 0 0;
+    line-height: var(--academic-chip-height);
+    white-space: nowrap;
+    word-break: normal;
+    overflow-wrap: normal;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    border-radius: inherit;
+    color: inherit;
+    text-decoration: none;
+}
+
+.academic-project-chip a.internal-link:hover {
+    text-decoration: underline;
+}
+
+.academic-project-chip button.academic-project-color {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: var(--academic-chip-height);
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    box-shadow: none;
+    background: transparent;
+    cursor: pointer;
+}
+
+/* An unresolved project link has no note to store a color in yet. */
+.academic-project-chip button.academic-project-color:disabled {
+    cursor: default;
+}
+
+.academic-project-color::before {
+    content: "";
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 50%;
+    background: var(--academic-tag-dot);
+    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 15%);
+}
+
+.academic-project-chip :is(a, button):focus-visible {
+    outline: 2px solid var(--text-accent, Highlight);
+    outline-offset: -2px;
+}
+
+.is-mobile [data-callout="academic-projects"] {
+    --academic-chip-height: 44px;
+    --academic-dot-width: 44px;
+}
+
+/* On a phone or in a narrow split, the controls share the cell vertically.
+   Short titles stay whole or wrap at spaces instead of breaking mid-word. */
+@container academic-projects (max-width: 29rem) {
+    .callout[data-callout="academic-projects"] .callout-content ul { column-gap: 0.35rem; }
+
+    .academic-project-chip {
+        grid-template-columns: minmax(0, 1fr);
+        border-radius: 0.85rem;
+    }
+
+    .academic-project-chip a.internal-link {
+        align-content: center;
+        min-height: var(--academic-chip-height);
+        padding: 0 0.2rem 0.2rem;
+        line-height: 1.2;
+        white-space: normal;
+        text-align: center;
+    }
+}
+
+/* The native modal is outside the dashboard note. Let the title field use
+   the available width on both a phone and a desktop. */
+.academic-entry-form input {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+}
+
+.academic-entry-form [role="alert"]:not(:empty) {
+    margin-top: 0.5rem;
+    color: var(--text-error);
+}

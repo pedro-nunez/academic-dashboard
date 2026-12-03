@@ -1,0 +1,9 @@
+{
+  "id": "academic-dashboard",
+  "name": "Academic Dashboard",
+  "version": "1.0.0",
+  "minAppVersion": "1.8.7",
+  "description": "Tasks and reading list displayed on a vertical dashboard.",
+  "author": "Pedro Núñez",
+  "isDesktopOnly": false
+}
