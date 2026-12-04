@@ -241,18 +241,20 @@ function addHeadingEditor(plugin) {
     }, { decorations: instance => instance.decorations });
 }
 
-// The title is used as the link label. The slug is a single, portable vault
-// folder name. Keep letters from all scripts and turn word separators into "-".
+const RESEARCH_FOLDER = "Research";
+
+// Use the same spelling for the folder, note and link label. Check the name
+// before writing because the vault may sync across several operating systems.
 function projectIdentity(input) {
     const title = input.trim().normalize("NFC");
-    if (!title || /[\p{Cc}\p{Zl}\p{Zp}<>\\/|#^\[\]]/u.test(title)) {
-        throw new Error("Enter a project name without line breaks, path separators, or wiki-link characters.");
+    if (!title || /[\p{Cc}\p{Zl}\p{Zp}<>:"*?\\/|#^\[\]]|%%/u.test(title)) {
+        throw new Error('Enter a single project name. Spaces are fine. Avoid line breaks and these characters: / \\ : * ? " < > | # ^ [ ] or %%.');
     }
-    const slug = title.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "");
-    if (!/[\p{L}\p{N}]/u.test(slug) || /^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i.test(slug)) {
-        throw new Error("Choose a project name that can be used as a folder name.");
+    if (title.startsWith(".") || title.endsWith(".") || /^(con|prn|aux|nul|com[1-9¹²³]|lpt[1-9¹²³]) *(?:\.|$)/i.test(title)) {
+        throw new Error("Choose a folder name without a leading or trailing dot or a reserved device name.");
     }
-    return {title, slug, path: slug + "/" + slug + ".md"};
+    const folder = RESEARCH_FOLDER + "/" + title;
+    return {title, folder, path: folder + "/" + title + ".md"};
 }
 
 function projectDashboardMarkdown(title, dashboardLink) {
@@ -325,9 +327,25 @@ function addProjectLink(content, project, resolveLink) {
     if (!prefix) throw new Error("Add the academic-projects list to this dashboard before creating a project.");
     if (alreadyLinked) return content;
     const newline = content.includes("\r\n") ? "\r\n" : "\n";
-    const target = project.path.slice(0, -3);
+    // Keep the extension when the name itself contains a dot, so a title
+    // such as "Survey.md" links explicitly to its note "Survey.md.md".
+    const target = project.title.includes(".") ? project.path : project.path.slice(0, -3);
     const bullet = prefix + "- [[" + target + "|" + project.title + "]]";
     return content.slice(0, insertAt) + newline + bullet + content.slice(insertAt);
+}
+
+// Another add dialog can create the same folder while this one is waiting.
+async function ensureProjectFolder(vault, path) {
+    let folder = vault.getAbstractFileByPath(path);
+    if (!folder) {
+        try {
+            folder = await vault.createFolder(path);
+        } catch (error) {
+            folder = vault.getAbstractFileByPath(path);
+            if (!folder) throw error;
+        }
+    }
+    if (folder instanceof TFile) throw new Error("A file already occupies the folder path " + path + ".");
 }
 
 async function createDashboardProject(app, dashboardPath, title) {
@@ -341,17 +359,22 @@ async function createDashboardProject(app, dashboardPath, title) {
 
     // Check the list before creating anything. Then apply the same check in
     // the atomic update below in case another pane or device edited the note.
-    linkProject(await vault.cachedRead(dashboard));
-    let folder = vault.getAbstractFileByPath(project.slug);
-    if (!folder) {
-        try {
-            folder = await vault.createFolder(project.slug);
-        } catch (error) {
-            folder = vault.getAbstractFileByPath(project.slug);
-            if (!folder) throw error;
+    const content = await vault.cachedRead(dashboard);
+    linkProject(content);
+
+    // Older dashboards can still point to a root-level, hyphenated project.
+    // A repeat submission should keep that linked note and its contents.
+    const oldName = project.title.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "");
+    if (oldName) {
+        const oldPath = oldName + "/" + oldName + ".md";
+        const oldNote = vault.getAbstractFileByPath(oldPath);
+        if (oldNote instanceof TFile && addProjectLink(content, {title: project.title, path: oldPath}, resolveLink) === content) {
+            return oldNote;
         }
     }
-    if (folder instanceof TFile) throw new Error("A file already occupies the project folder path.");
+
+    await ensureProjectFolder(vault, RESEARCH_FOLDER);
+    await ensureProjectFolder(vault, project.folder);
     let note = vault.getAbstractFileByPath(project.path);
     if (!note) {
         const backlink = fileManager.generateMarkdownLink(dashboard, project.path);
@@ -365,7 +388,7 @@ async function createDashboardProject(app, dashboardPath, title) {
     if (!(note instanceof TFile)) throw new Error("A folder already occupies the project note path.");
 
     // A retry can finish linking an existing note. Never overwrite its text
-    // or color, even when two submissions choose the same slug.
+    // or color, even when two submissions choose the same project name.
     await vault.process(dashboard, linkProject);
     return note;
 }

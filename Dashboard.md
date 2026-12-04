@@ -16,10 +16,10 @@ task_source: "Tasks.md"
 >
 > > [!academic-projects]
 > >
-> > - [[project-a/project-a|Project A]]
-> > - [[probect-b/probect-b|Probect B]]
-> > - [[project-c/project-c|Project C]]
-> > - [[project-d/project-d|Project D]]
+> > - [[Research/Project A/Project A|Project A]]
+> > - [[Research/Project B/Project B|Project B]]
+> > - [[Research/Project C/Project C|Project C]]
+> > - [[Research/Project D/Project D|Project D]]
 
 > [!academic-panel]
 >
