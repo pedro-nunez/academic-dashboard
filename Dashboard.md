@@ -17,7 +17,7 @@ task_source: "Tasks.md"
 > > [!academic-projects]
 > >
 > > - [[Research/Project A/Project A|Project A]]
-> > - [[Research/Project B/Project B|Project B]]
+> > - [[Research/Probect B/Probect B|Probect B]]
 > > - [[Research/Project C/Project C|Project C]]
 > > - [[Research/Project D/Project D|Project D]]
 
@@ -103,8 +103,6 @@ task_source: "Tasks.md"
 > > > hide edit button
 > > > ```
 
-^tasks
-
 > [!academic-panel]
 >
 > ## Reading list
@@ -127,5 +125,3 @@ task_source: "Tasks.md"
 > > hide backlink
 > > hide edit button
 > > ```
-
-^reading-list
